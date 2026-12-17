@@ -15,6 +15,12 @@ import { VolunteerProfileView } from './components/VolunteerProfileView';
 import { SedekahSubuhModule } from './components/SedekahSubuhModule';
 import { VolunteerCurriculumModule } from './components/VolunteerCurriculumModule';
 import { VolunteerLeaderboard } from './components/VolunteerLeaderboard';
+import { VirtualAssistant } from './components/VirtualAssistant';
+import { VolunteerFieldTasksModule } from './components/VolunteerFieldTasksModule';
+import { IslamicSocialCalendarModule } from './components/IslamicSocialCalendarModule';
+import { VolunteerPoskoAttendanceModule } from './components/VolunteerPoskoAttendanceModule';
+import { SmartSdgsImpactModule } from './components/SmartSdgsImpactModule';
+import { ZakatPickupCourierModule } from './components/ZakatPickupCourierModule';
 
 import { 
   Campaign, 
@@ -49,6 +55,7 @@ import {
   ExternalLink
 } from 'lucide-react';
 import { formatRupiah } from './utils/formatters';
+import { exportImpactZakatTransparencyPdf, PdfExportResult } from './utils/impactZakatPdf';
 
 export default function App() {
   const [activeTab, setActiveTab] = useState<string>('campaigns');
@@ -80,6 +87,10 @@ export default function App() {
 
   // Floating live toast for notifications
   const [toastNotification, setToastNotification] = useState<NotificationItem | null>(null);
+  const [isAssistantOpen, setIsAssistantOpen] = useState<boolean>(false);
+
+  const currentVolunteerProfile =
+    volunteerProfiles.find((p) => p.id === selectedVolunteerProfileId) || volunteerProfiles[0];
 
   const showLiveToast = (notif: NotificationItem) => {
     setToastNotification(notif);
@@ -414,6 +425,33 @@ export default function App() {
     setNotifications(prev => prev.map(n => ({ ...n, read: true })));
   };
 
+  const handleNotifyPdfExported = (result: PdfExportResult) => {
+    const shortSig = `${result.signatureHash.slice(0, 10).toUpperCase()}...${result.signatureHash.slice(-6).toUpperCase()}`;
+    const newNotif: NotificationItem = {
+      id: `notif-pdf-${Date.now()}`,
+      type: 'verifikasi',
+      title: 'Laporan PDF Bertanda Tangan Digital Terunduh',
+      message: `Dokumen ${result.filename} telah diterbitkan dengan segel SHA-256 (${shortSig}) dan QR Code verifikasi audit.`,
+      timeAgo: 'Baru saja',
+      timestamp: `${new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })} WIB`,
+      read: false,
+      channel: 'push',
+      linkToTab: 'reports',
+    };
+    setNotifications(prev => [newNotif, ...prev]);
+    showLiveToast(newNotif);
+  };
+
+  const handleExportAnalyticsPdf = async (timeRange: '7d' | '30d' | 'all') => {
+    const result = await exportImpactZakatTransparencyPdf({
+      campaigns,
+      transactions,
+      milestones,
+      timeRange,
+    });
+    handleNotifyPdfExported(result);
+  };
+
   return (
     <div className="min-h-screen flex flex-col bg-stone-50 dark:bg-stone-950 font-sans text-stone-900 dark:text-stone-100 selection:bg-emerald-600 selection:text-white transition-colors duration-200">
       {/* Floating Live Notification Toast */}
@@ -479,6 +517,98 @@ export default function App() {
             onOpenVolunteerProfile={() => setActiveTab('volunteer-profile')}
             onOpenSedekahSubuh={() => setActiveTab('sedekah-subuh')}
             onOpenCurriculum={() => setActiveTab('kurikulum')}
+            onOpenFieldTasks={() => setActiveTab('tugas-posko')}
+            onOpenIslamicCalendar={() => setActiveTab('kalender-islam')}
+            onOpenPoskoAttendance={() => setActiveTab('absensi-posko')}
+            onOpenSdgsImpact={() => setActiveTab('sdgs-berdaya')}
+            onOpenZakatPickup={() => setActiveTab('jemput-zakat')}
+          />
+        )}
+
+        {activeTab === 'tugas-posko' && (
+          <VolunteerFieldTasksModule
+            campaigns={campaigns}
+            profiles={volunteerProfiles}
+            currentVolunteer={currentVolunteerProfile}
+            onAwardTaskXp={(profileId, xpEarned, taskTitle) => {
+              handleUpdateVolunteerXP(profileId, xpEarned, undefined, `Tugas Posko: ${taskTitle}`);
+              const xpNotif: NotificationItem = {
+                id: `notif-task-xp-${Date.now()}`,
+                type: 'relawan',
+                title: `Tugas Posko Tuntas (+${xpEarned} XP)`,
+                message: `Checklist lapangan untuk "${taskTitle}" telah selesai dan poin XP ditambahkan ke profil Anda.`,
+                timeAgo: 'Baru saja',
+                timestamp: `${new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })} WIB`,
+                read: false,
+                channel: 'push',
+                linkToTab: 'volunteer-profile',
+              };
+              showLiveToast(xpNotif);
+            }}
+            onNavigateToTracking={() => setActiveTab('tracking')}
+          />
+        )}
+
+        {activeTab === 'absensi-posko' && (
+          <VolunteerPoskoAttendanceModule
+            profiles={volunteerProfiles}
+            currentVolunteer={currentVolunteerProfile}
+            onAwardAttendanceXp={(volunteerId, xpEarned, hoursAdded, poskoName) => {
+              setVolunteerProfiles((prev) =>
+                prev.map((p) =>
+                  p.id === volunteerId
+                    ? {
+                        ...p,
+                        stats: {
+                          ...p.stats,
+                          totalHours: Number((p.stats.totalHours + hoursAdded).toFixed(1)),
+                        },
+                      }
+                    : p
+                )
+              );
+              handleUpdateVolunteerXP(volunteerId, xpEarned, undefined, `Absensi Posko: ${poskoName}`);
+            }}
+            onNotifyAction={(title, message) => {
+              const attNotif: NotificationItem = {
+                id: `notif-att-${Date.now()}`,
+                type: 'relawan',
+                title,
+                message,
+                timeAgo: 'Baru saja',
+                timestamp: `${new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })} WIB`,
+                read: false,
+                channel: 'push',
+                linkToTab: 'absensi-posko',
+              };
+              setNotifications((prev) => [attNotif, ...prev]);
+              showLiveToast(attNotif);
+            }}
+            onNavigateToFieldTasks={() => setActiveTab('tugas-posko')}
+          />
+        )}
+
+        {activeTab === 'kalender-islam' && (
+          <IslamicSocialCalendarModule
+            campaigns={campaigns}
+            onOpenDonateModal={(camp) => handleOpenDonateModal(camp)}
+            onNavigateToFieldTasks={() => setActiveTab('tugas-posko')}
+            onNavigateToSedekahSubuh={() => setActiveTab('sedekah-subuh')}
+            onNotifyEventAction={(title, message) => {
+              const calNotif: NotificationItem = {
+                id: `notif-cal-${Date.now()}`,
+                type: 'relawan',
+                title,
+                message,
+                timeAgo: 'Baru saja',
+                timestamp: `${new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })} WIB`,
+                read: false,
+                channel: 'push',
+                linkToTab: 'kalender-islam',
+              };
+              setNotifications((prev) => [calNotif, ...prev]);
+              showLiveToast(calNotif);
+            }}
           />
         )}
 
@@ -506,6 +636,8 @@ export default function App() {
             onNavigateToCampaigns={() => setActiveTab('campaigns')}
             onNavigateToCurriculum={() => setActiveTab('kurikulum')}
             onNavigateToLeaderboard={() => setActiveTab('leaderboard')}
+            onNavigateToFieldTasks={() => setActiveTab('tugas-posko')}
+            onNavigateToAttendance={() => setActiveTab('absensi-posko')}
           />
         )}
 
@@ -537,6 +669,7 @@ export default function App() {
             onVoteMilestone={handleVoteMilestone}
             onSubmitNewProof={handleSubmitNewProof}
             onOpenDonateModal={(camp) => handleOpenDonateModal(camp)}
+            onExportImpactPdf={() => handleExportAnalyticsPdf('all')}
           />
         )}
 
@@ -544,6 +677,76 @@ export default function App() {
           <DigitalZakatHub
             onOpenCalculator={() => setIsZakatCalculatorOpen(true)}
             onOpenDirectPayment={(type) => handleOpenDonateModal(campaigns[0], 250000, type)}
+            onOpenZakatPickup={() => setActiveTab('jemput-zakat')}
+          />
+        )}
+
+        {activeTab === 'jemput-zakat' && (
+          <ZakatPickupCourierModule
+            campaigns={campaigns}
+            profiles={volunteerProfiles}
+            currentVolunteer={currentVolunteerProfile}
+            onNavigateToZakatHub={() => setActiveTab('zakat')}
+            onCompletePickupTransaction={(req) => {
+              const receiptNumber = req.receiptNumber || `ZKT-${req.bookingCode}`;
+              const newTrx: DonationTransaction = {
+                id: `trx-pkp-${Date.now()}`,
+                receiptNumber,
+                campaignId: req.campaignId,
+                campaignTitle: req.campaignTitle,
+                donorName: req.muzakkiName,
+                donorEmail: 'muzakki.jemput@islamicity.id',
+                donorPhone: req.muzakkiPhone,
+                isAnonymous: false,
+                donationType: req.donationType,
+                amount: req.estimatedAmount,
+                adminFee: 0,
+                totalPaid: req.estimatedAmount,
+                paymentMethod: 'qris',
+                paymentStatus: 'berhasil',
+                doaOrNotes:
+                  req.notes ||
+                  `Penjemputan door-to-door oleh kurir ${req.assignedCourierName || 'Relawan Posko'} (${req.bookingCode}).`,
+                timestamp: `${new Date().toLocaleDateString('id-ID')} ${new Date().toLocaleTimeString('id-ID', {
+                  hour: '2-digit',
+                  minute: '2-digit',
+                })} WIB`,
+                taxDeductible: true,
+                txHash: `0x${Math.random().toString(16).slice(2, 12)}...zjp`,
+                notificationLog: {
+                  smsSent: true,
+                  smsTime: 'Baru saja',
+                  pushSent: true,
+                  pushTime: 'Baru saja',
+                  emailSent: true,
+                  emailTime: 'Baru saja',
+                },
+              };
+              handleSuccessTransaction(newTrx);
+              if (req.assignedCourierId) {
+                handleUpdateVolunteerXP(
+                  req.assignedCourierId,
+                  45,
+                  undefined,
+                  `Kurir Jemput Zakat (${req.bookingCode})`
+                );
+              }
+            }}
+            onNotifyAction={(title, message) => {
+              const pkpNotif: NotificationItem = {
+                id: `notif-pkp-${Date.now()}`,
+                type: 'relawan',
+                title,
+                message,
+                timeAgo: 'Baru saja',
+                timestamp: `${new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })} WIB`,
+                read: false,
+                channel: 'push',
+                linkToTab: 'jemput-zakat',
+              };
+              setNotifications((prev) => [pkpNotif, ...prev]);
+              showLiveToast(pkpNotif);
+            }}
           />
         )}
 
@@ -562,13 +765,43 @@ export default function App() {
             campaigns={campaigns}
             transactions={transactions}
             milestones={milestones}
-            onDownloadReport={() => alert('Mengekspor data ringkasan analitik ke berkas Excel / PDF... Laporan selesai diekspor.')}
+            onDownloadReport={handleExportAnalyticsPdf}
+          />
+        )}
+
+        {activeTab === 'sdgs-berdaya' && (
+          <SmartSdgsImpactModule
+            campaigns={campaigns}
+            milestones={milestones}
+            transactions={transactions}
+            profiles={volunteerProfiles}
+            onOpenDonateModal={(camp, amt) => handleOpenDonateModal(camp, amt)}
+            onOpenZakatCalculator={() => setIsZakatCalculatorOpen(true)}
+            onNavigateToTracking={() => setActiveTab('tracking')}
+            onNotifyAction={(title, message) => {
+              const sdgNotif: NotificationItem = {
+                id: `notif-sdg-${Date.now()}`,
+                type: 'laporan',
+                title,
+                message,
+                timeAgo: 'Baru saja',
+                timestamp: `${new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })} WIB`,
+                read: false,
+                channel: 'push',
+                linkToTab: 'sdgs-berdaya',
+              };
+              setNotifications((prev) => [sdgNotif, ...prev]);
+              showLiveToast(sdgNotif);
+            }}
           />
         )}
 
         {activeTab === 'reports' && (
           <AuditedReportsView
             transactions={transactions}
+            campaigns={campaigns}
+            milestones={milestones}
+            onPdfExported={handleNotifyPdfExported}
           />
         )}
       </main>
@@ -622,6 +855,21 @@ export default function App() {
               <span className="hover:text-stone-300 font-semibold cursor-pointer text-emerald-400" onClick={() => setActiveTab('volunteer-profile')}>
                 Profil & Lencana Relawan
               </span>
+              <span className="hover:text-stone-300 font-semibold cursor-pointer text-teal-400" onClick={() => setActiveTab('tugas-posko')}>
+                Tugas & Checklist Posko
+              </span>
+              <span className="hover:text-stone-300 font-semibold cursor-pointer text-emerald-300" onClick={() => setActiveTab('absensi-posko')}>
+                Absensi Posko (GPS & QR)
+              </span>
+              <span className="hover:text-stone-300 font-semibold cursor-pointer text-amber-300" onClick={() => setActiveTab('kalender-islam')}>
+                Kalender Sosial & Hijriyah
+              </span>
+              <span className="hover:text-stone-300 font-semibold cursor-pointer text-emerald-300" onClick={() => setActiveTab('sdgs-berdaya')}>
+                SDGs Cerdas Berdaya
+              </span>
+              <span className="hover:text-stone-300 font-semibold cursor-pointer text-amber-300" onClick={() => setActiveTab('jemput-zakat')}>
+                Kurir Jemput Zakat
+              </span>
               <span className="hover:text-stone-400 cursor-pointer" onClick={() => setIsNotificationCenterOpen(true)}>
                 Pengaturan Notifikasi
               </span>
@@ -630,6 +878,9 @@ export default function App() {
               </span>
               <span className="hover:text-stone-400 cursor-pointer" onClick={() => setActiveTab('reports')}>
                 Transparansi & Pajak
+              </span>
+              <span className="text-emerald-400 hover:text-emerald-300 font-semibold cursor-pointer" onClick={() => setIsAssistantOpen(true)}>
+                Tanya Asisten Amanah
               </span>
             </div>
           </div>
@@ -674,6 +925,19 @@ export default function App() {
         onMarkAllRead={handleMarkAllRead}
         onTriggerTestNotification={handleTriggerTestNotification}
         onNavigateTab={(tab) => setActiveTab(tab)}
+      />
+
+      <VirtualAssistant
+        activeTab={activeTab}
+        campaigns={campaigns}
+        volunteerRoles={volunteerRoles}
+        milestones={milestones}
+        currentVolunteer={currentVolunteerProfile}
+        onNavigateTab={(tab) => setActiveTab(tab)}
+        onOpenZakatCalculator={() => setIsZakatCalculatorOpen(true)}
+        onOpenQuickDonate={() => handleOpenDonateModal(campaigns[0])}
+        externalOpen={isAssistantOpen}
+        onExternalOpenChange={setIsAssistantOpen}
       />
     </div>
   );

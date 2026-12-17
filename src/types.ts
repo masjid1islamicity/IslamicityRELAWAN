@@ -415,3 +415,187 @@ export interface VolunteerCourseProgress {
   xpEarned: number;
   certificateCode?: string;
 }
+
+export type FieldTaskPriority = 'tinggi' | 'sedang' | 'reguler';
+export type FieldTaskStatus = 'menunggu' | 'berlangsung' | 'selesai';
+export type FieldTaskCategory =
+  | 'logistik'
+  | 'distribusi'
+  | 'medis'
+  | 'dapur_umum'
+  | 'pelaporan'
+  | 'jumat_barokah';
+
+export interface FieldChecklistItem {
+  id: string;
+  label: string;
+  completed: boolean;
+  completedAt?: string;
+  completedBy?: string;
+}
+
+export interface VolunteerFieldTask {
+  id: string;
+  title: string;
+  description: string;
+  poskoName: string;
+  campaignId: string;
+  category: FieldTaskCategory;
+  categoryLabel: string;
+  shiftTime: string;
+  dueDate: string;
+  assigneeName: string;
+  assigneeId?: string;
+  coordinatorName: string;
+  priority: FieldTaskPriority;
+  status: FieldTaskStatus;
+  xpReward: number;
+  xpClaimed?: boolean;
+  checklist: FieldChecklistItem[];
+  handoverNotes: string;
+  updatedAt: string;
+}
+
+export type SocialEventCategory =
+  | 'jumat_barokah'
+  | 'bencana'
+  | 'pangan'
+  | 'pendidikan'
+  | 'kesehatan'
+  | 'wakaf';
+
+export interface SocialCalendarEvent {
+  id: string;
+  title: string;
+  dateIso: string; // YYYY-MM-DD
+  timeRange: string;
+  location: string;
+  campaignId?: string;
+  category: SocialEventCategory;
+  categoryLabel: string;
+  description: string;
+  volunteerQuota: number;
+  volunteersJoined: number;
+  userJoined?: boolean;
+  isRecurringFriday?: boolean;
+  isUserCreated?: boolean;
+}
+
+export type AttendanceVerificationMethod = 'gps_qr' | 'qr_kiosk' | 'gps_only';
+export type AttendanceStatus = 'bertugas' | 'selesai' | 'terverifikasi';
+
+export interface PoskoCheckpoint {
+  id: string;
+  code: string;
+  name: string;
+  campaignId: string;
+  campaignTitle: string;
+  city: string;
+  address: string;
+  lat: number;
+  lng: number;
+  radiusMeters: number;
+  coordinatorName: string;
+  activeShiftLabel: string;
+  qrToken: string;
+  xpPerHour: number;
+}
+
+export interface PoskoAttendanceRecord {
+  id: string;
+  volunteerId: string;
+  volunteerName: string;
+  registrationNumber: string;
+  poskoId: string;
+  poskoCode: string;
+  poskoName: string;
+  campaignId: string;
+  shiftLabel: string;
+  dateIso: string;
+  checkInTime: string;
+  checkInIso: string;
+  checkOutTime?: string;
+  checkOutIso?: string;
+  durationMinutes: number;
+  serviceHours: number;
+  verificationMethod: AttendanceVerificationMethod;
+  gpsCoords: {
+    lat: number;
+    lng: number;
+    accuracyMeters: number;
+  } | null;
+  distanceMeters: number | null;
+  withinGeofence: boolean;
+  qrTokenVerified: string;
+  status: AttendanceStatus;
+  activityNotes: string;
+  xpEarned: number;
+  xpClaimed: boolean;
+  auditHash: string;
+}
+
+export type MaqashidPillar =
+  | 'Hifzhun Nafs (Menjaga Jiwa)'
+  | "Hifzhul 'Aql (Menjaga Akal)"
+  | 'Hifzhul Mal (Menjaga & Memberdayakan Harta)'
+  | 'Hifzhud Din (Menjaga Agama & Amanah)'
+  | 'Hifzhun Nasl (Menjaga Keturunan & Lingkungan)';
+
+export interface SdgGoalDefinition {
+  goalNumber: number;
+  code: string;
+  title: string;
+  englishTitle: string;
+  accentHex: string;
+  maqashidPillar: MaqashidPillar;
+  dalilShort: string;
+  empowermentFocus: string;
+  linkedCampaignIds: string[];
+  target2026Label: string;
+  unitImpactLabel: string;
+  rupiahPerUnitImpact: number;
+  smartRecommendation: string;
+}
+
+export type ZakatPickupStatus =
+  | 'menunggu_kurir'
+  | 'kurir_ditugaskan'
+  | 'menuju_lokasi'
+  | 'tiba_verifikasi'
+  | 'selesai_disetorkan';
+
+export type ZakatPickupDonationType =
+  | 'zakat_maal'
+  | 'zakat_fitrah'
+  | 'infaq_sedekah'
+  | 'wakaf'
+  | 'donasi_darurat';
+
+export interface ZakatPickupRequest {
+  id: string;
+  bookingCode: string;
+  muzakkiName: string;
+  muzakkiPhone: string;
+  address: string;
+  district: string;
+  lat: number;
+  lng: number;
+  pickupDateIso: string;
+  timeSlot: string;
+  donationType: ZakatPickupDonationType;
+  donationTypeLabel: string;
+  estimatedAmount: number;
+  physicalItemsDesc?: string;
+  campaignId: string;
+  campaignTitle: string;
+  poskoOriginId: string;
+  poskoOriginName: string;
+  distanceFromPoskoKm: number;
+  assignedCourierId?: string;
+  assignedCourierName?: string;
+  courierVehicle?: string;
+  status: ZakatPickupStatus;
+  receiptNumber?: string;
+  notes?: string;
+  createdAt: string;
+}

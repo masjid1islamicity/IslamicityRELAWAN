@@ -18,7 +18,12 @@ import {
   Map as MapIcon,
   Compass,
   Sunrise,
-  GraduationCap
+  GraduationCap,
+  ClipboardCheck,
+  CalendarDays,
+  QrCode,
+  Globe2,
+  Truck
 } from 'lucide-react';
 import { Campaign, VolunteerRole, CampaignCategory, ImpactMilestone } from '../types';
 import { formatRupiah, formatNumber } from '../utils/formatters';
@@ -36,6 +41,11 @@ interface CampaignsViewProps {
   onOpenVolunteerProfile?: () => void;
   onOpenSedekahSubuh?: () => void;
   onOpenCurriculum?: () => void;
+  onOpenFieldTasks?: () => void;
+  onOpenIslamicCalendar?: () => void;
+  onOpenPoskoAttendance?: () => void;
+  onOpenSdgsImpact?: () => void;
+  onOpenZakatPickup?: () => void;
 }
 
 export const CampaignsView: React.FC<CampaignsViewProps> = ({
@@ -50,6 +60,11 @@ export const CampaignsView: React.FC<CampaignsViewProps> = ({
   onOpenVolunteerProfile,
   onOpenSedekahSubuh,
   onOpenCurriculum,
+  onOpenFieldTasks,
+  onOpenIslamicCalendar,
+  onOpenPoskoAttendance,
+  onOpenSdgsImpact,
+  onOpenZakatPickup,
 }) => {
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [viewMode, setViewMode] = useState<'both' | 'map' | 'cards'>('both');
@@ -114,6 +129,51 @@ export const CampaignsView: React.FC<CampaignsViewProps> = ({
               <Compass className="w-4 h-4 text-stone-950" />
               <span>Buka Peta Dampak Nusantara (GPS)</span>
             </button>
+            {onOpenFieldTasks && (
+              <button
+                onClick={onOpenFieldTasks}
+                className="bg-stone-800/90 hover:bg-stone-700 text-emerald-200 border border-emerald-500/40 font-bold text-xs px-4 py-2.5 rounded-xl flex items-center gap-2 transition-all cursor-pointer"
+              >
+                <ClipboardCheck className="w-4 h-4 text-emerald-400" />
+                <span>Tugas & Checklist Posko</span>
+              </button>
+            )}
+            {onOpenIslamicCalendar && (
+              <button
+                onClick={onOpenIslamicCalendar}
+                className="bg-stone-800/90 hover:bg-stone-700 text-amber-200 border border-amber-400/40 font-bold text-xs px-4 py-2.5 rounded-xl flex items-center gap-2 transition-all cursor-pointer"
+              >
+                <CalendarDays className="w-4 h-4 text-amber-400" />
+                <span>Kalender Sosial & Hijriyah</span>
+              </button>
+            )}
+            {onOpenPoskoAttendance && (
+              <button
+                onClick={onOpenPoskoAttendance}
+                className="bg-stone-800/90 hover:bg-stone-700 text-emerald-200 border border-emerald-400/40 font-bold text-xs px-4 py-2.5 rounded-xl flex items-center gap-2 transition-all cursor-pointer"
+              >
+                <QrCode className="w-4 h-4 text-emerald-400" />
+                <span>Absensi Posko (GPS/QR)</span>
+              </button>
+            )}
+            {onOpenSdgsImpact && (
+              <button
+                onClick={onOpenSdgsImpact}
+                className="bg-stone-800/90 hover:bg-stone-700 text-emerald-200 border border-emerald-400/40 font-bold text-xs px-4 py-2.5 rounded-xl flex items-center gap-2 transition-all cursor-pointer"
+              >
+                <Globe2 className="w-4 h-4 text-emerald-400" />
+                <span>SDGs Cerdas Berdaya</span>
+              </button>
+            )}
+            {onOpenZakatPickup && (
+              <button
+                onClick={onOpenZakatPickup}
+                className="bg-stone-800/90 hover:bg-stone-700 text-amber-200 border border-amber-400/40 font-bold text-xs px-4 py-2.5 rounded-xl flex items-center gap-2 transition-all cursor-pointer"
+              >
+                <Truck className="w-4 h-4 text-amber-400" />
+                <span>Kurir Jemput Zakat</span>
+              </button>
+            )}
             <button
               onClick={() => {
                 setViewMode('cards');
@@ -126,6 +186,59 @@ export const CampaignsView: React.FC<CampaignsViewProps> = ({
           </div>
         </div>
       </div>
+
+      {/* Posko Field Tasks & Daily Checklist Coordination Banner */}
+      {onOpenFieldTasks && (
+        <div className="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-2xl p-4 sm:p-5 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div className="flex items-start sm:items-center gap-3.5">
+            <div className="w-11 h-11 rounded-xl bg-emerald-700 text-white flex items-center justify-center shrink-0">
+              <ClipboardCheck className="w-5 h-5" />
+            </div>
+            <div className="space-y-0.5">
+              <div className="text-xs font-bold text-emerald-700 dark:text-emerald-400">
+                Koordinasi Posko Sosial · Manajemen Shift & SOP Lapangan
+              </div>
+              <h3 className="text-sm sm:text-base font-bold text-stone-900 dark:text-stone-100">
+                Tugas Harian & Checklist Kegiatan Lapangan Relawan
+              </h3>
+              <p className="text-xs text-stone-500 dark:text-stone-400">
+                Pantau tugas per posko (Jum’at Barokah, Siaga Bencana, Klinik Keliling, Wakaf Air), centang SOP lapangan, dan catat serah terima shift.
+              </p>
+            </div>
+          </div>
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full sm:w-auto shrink-0">
+            {onOpenPoskoAttendance && (
+              <button
+                type="button"
+                onClick={onOpenPoskoAttendance}
+                className="w-full sm:w-auto px-4 py-2.5 rounded-xl font-semibold text-xs bg-stone-900 hover:bg-stone-800 dark:bg-stone-800 dark:hover:bg-stone-700 text-emerald-300 border border-emerald-700/50 flex items-center justify-center gap-2 shrink-0 transition-colors cursor-pointer whitespace-nowrap"
+              >
+                <QrCode className="w-4 h-4 text-emerald-400" />
+                <span>Absensi Posko</span>
+              </button>
+            )}
+            {onOpenIslamicCalendar && (
+              <button
+                type="button"
+                onClick={onOpenIslamicCalendar}
+                className="w-full sm:w-auto px-4 py-2.5 rounded-xl font-semibold text-xs bg-stone-100 hover:bg-stone-200 dark:bg-stone-800 dark:hover:bg-stone-700 text-stone-800 dark:text-stone-100 border border-stone-200 dark:border-stone-700 flex items-center justify-center gap-2 shrink-0 transition-colors cursor-pointer whitespace-nowrap"
+              >
+                <CalendarDays className="w-4 h-4 text-emerald-700 dark:text-emerald-400" />
+                <span>Kalender Sosial & Hijriyah</span>
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={onOpenFieldTasks}
+              className="w-full sm:w-auto px-4 py-2.5 rounded-xl font-semibold text-xs bg-emerald-700 hover:bg-emerald-600 text-white flex items-center justify-center gap-2 shrink-0 transition-colors cursor-pointer whitespace-nowrap"
+            >
+              <ClipboardCheck className="w-4 h-4" />
+              <span>Buka Checklist Posko</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Sedekah Subuh Fajar Berkah Banner */}
       {onOpenSedekahSubuh && (
@@ -493,6 +606,15 @@ export const CampaignsView: React.FC<CampaignsViewProps> = ({
               >
                 <GraduationCap className="w-3.5 h-3.5 text-amber-700 dark:text-amber-400" />
                 <span>Kurikulum Relawan (+XP)</span>
+              </button>
+            )}
+            {onOpenFieldTasks && (
+              <button
+                onClick={onOpenFieldTasks}
+                className="text-xs font-bold text-teal-900 dark:text-teal-200 bg-teal-100 dark:bg-teal-950/60 hover:bg-teal-200 dark:hover:bg-teal-900 border border-teal-300 dark:border-teal-700 px-3 py-1.5 rounded-lg flex items-center gap-1.5 transition-all cursor-pointer shadow-2xs"
+              >
+                <ClipboardCheck className="w-3.5 h-3.5 text-teal-700 dark:text-teal-400" />
+                <span>Tugas & Checklist Posko</span>
               </button>
             )}
             {onOpenVolunteerProfile && (

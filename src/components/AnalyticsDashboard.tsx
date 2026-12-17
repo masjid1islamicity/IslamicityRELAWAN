@@ -22,7 +22,7 @@ interface AnalyticsDashboardProps {
   campaigns: Campaign[];
   transactions: DonationTransaction[];
   milestones: ImpactMilestone[];
-  onDownloadReport: () => void;
+  onDownloadReport: (timeRange: '7d' | '30d' | 'all') => Promise<void> | void;
 }
 
 export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
@@ -32,6 +32,17 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
   onDownloadReport,
 }) => {
   const [timeRange, setTimeRange] = useState<'7d' | '30d' | 'all'>('30d');
+  const [isExporting, setIsExporting] = useState(false);
+
+  const handleExportClick = async () => {
+    if (isExporting) return;
+    setIsExporting(true);
+    try {
+      await onDownloadReport(timeRange);
+    } finally {
+      setIsExporting(false);
+    }
+  };
 
   // Aggregated totals
   const totalRaised = campaigns.reduce((acc, c) => acc + c.currentAmount, 0);
@@ -111,11 +122,13 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
           </div>
 
           <button
-            onClick={onDownloadReport}
-            className="flex items-center gap-1.5 bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-xs transition-all cursor-pointer"
+            type="button"
+            onClick={handleExportClick}
+            disabled={isExporting}
+            className="flex items-center gap-1.5 bg-emerald-700 hover:bg-emerald-600 disabled:opacity-60 text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-xs transition-all cursor-pointer whitespace-nowrap shrink-0"
           >
             <Download className="w-3.5 h-3.5" />
-            <span>Ekspor PDF/Excel</span>
+            <span>{isExporting ? 'Menyiapkan PDF...' : 'Ekspor PDF (TTD Digital)'}</span>
           </button>
         </div>
       </div>

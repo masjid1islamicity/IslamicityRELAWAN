@@ -18,7 +18,8 @@ import {
   Layers,
   Sparkles,
   Map as MapIcon,
-  List
+  List,
+  FileSignature
 } from 'lucide-react';
 import { ImpactMilestone, Campaign } from '../types';
 import { formatRupiah, generateTxHash } from '../utils/formatters';
@@ -30,6 +31,7 @@ interface RealtimeTrackingLedgerProps {
   onVoteMilestone: (milestoneId: string, isUpvote: boolean) => void;
   onSubmitNewProof: (milestone: ImpactMilestone) => void;
   onOpenDonateModal?: (campaign: Campaign) => void;
+  onExportImpactPdf?: () => Promise<void> | void;
 }
 
 export const RealtimeTrackingLedger: React.FC<RealtimeTrackingLedgerProps> = ({
@@ -37,7 +39,8 @@ export const RealtimeTrackingLedger: React.FC<RealtimeTrackingLedgerProps> = ({
   campaigns,
   onVoteMilestone,
   onSubmitNewProof,
-  onOpenDonateModal
+  onOpenDonateModal,
+  onExportImpactPdf
 }) => {
   const [selectedFilter, setSelectedFilter] = useState<string>('all');
   const [isSubmitModalOpen, setIsSubmitModalOpen] = useState<boolean>(false);
@@ -152,6 +155,16 @@ export const RealtimeTrackingLedger: React.FC<RealtimeTrackingLedgerProps> = ({
               <Plus className="w-4 h-4" />
               <span>Unggah Verifikasi Lapangan (Relawan / Tokoh)</span>
             </button>
+            {onExportImpactPdf && (
+              <button
+                type="button"
+                onClick={() => onExportImpactPdf()}
+                className="flex items-center gap-2 bg-stone-800 hover:bg-stone-700 text-emerald-200 font-semibold text-xs px-4 py-2.5 rounded-lg border border-emerald-600/40 transition-all cursor-pointer"
+              >
+                <FileSignature className="w-4 h-4 text-emerald-400" />
+                <span>Ekspor Laporan Dampak (PDF)</span>
+              </button>
+            )}
             <div className="flex items-center gap-1.5 text-xs text-emerald-300 bg-emerald-900/60 px-3 py-2 rounded-lg border border-emerald-700/50">
               <ShieldCheck className="w-4 h-4 text-emerald-400" />
               <span>Semua data terenkripsi & anti-rekayasa (Tamper-Proof Ledger)</span>

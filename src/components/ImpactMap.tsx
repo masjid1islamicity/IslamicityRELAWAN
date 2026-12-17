@@ -193,7 +193,20 @@ export const ImpactMap: React.FC<ImpactMapProps> = ({
 
   // Initialize Leaflet Map
   useEffect(() => {
-    if (!mapContainerRef.current || mapInstanceRef.current) return;
+    if (!mapContainerRef.current) return;
+
+    // Check if container already has a map attached (e.g. React StrictMode)
+    if ((mapContainerRef.current as any)._leaflet_id) {
+      if (mapInstanceRef.current) {
+        try {
+          mapInstanceRef.current.remove();
+        } catch {
+          // ignore
+        }
+        mapInstanceRef.current = null;
+      }
+      (mapContainerRef.current as any)._leaflet_id = null;
+    }
 
     const map = L.map(mapContainerRef.current, {
       center: [-2.5, 118.0],
@@ -219,22 +232,73 @@ export const ImpactMap: React.FC<ImpactMapProps> = ({
     markersGroupRef.current = markersGroup;
     mapInstanceRef.current = map;
 
-    setTimeout(() => {
-      map.invalidateSize();
+    const timer = setTimeout(() => {
+      if (mapInstanceRef.current && (mapInstanceRef.current as any)._mapPane) {
+        try {
+          mapInstanceRef.current.invalidateSize();
+        } catch {
+          // ignore
+        }
+      }
     }, 250);
 
     return () => {
-      map.remove();
-      mapInstanceRef.current = null;
+      clearTimeout(timer);
+      if (markersGroupRef.current) {
+        try {
+          markersGroupRef.current.clearLayers();
+        } catch {
+          // ignore
+        }
+        markersGroupRef.current = null;
+      }
+      if (tileLayerRef.current) {
+        try {
+          tileLayerRef.current.remove();
+        } catch {
+          // ignore
+        }
+        tileLayerRef.current = null;
+      }
+      if (mapInstanceRef.current) {
+        try {
+          mapInstanceRef.current.remove();
+        } catch {
+          // ignore
+        }
+        mapInstanceRef.current = null;
+      }
+      if (mapContainerRef.current) {
+        (mapContainerRef.current as any)._leaflet_id = null;
+      }
     };
   }, []);
 
+  // Invalidate size on fullscreen toggle
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      if (mapInstanceRef.current && (mapInstanceRef.current as any)._mapPane) {
+        try {
+          mapInstanceRef.current.invalidateSize();
+        } catch {
+          // ignore
+        }
+      }
+    }, 200);
+    return () => clearTimeout(timer);
+  }, [isFullscreen]);
+
   // Update Tile Layer when tileStyle changes
   useEffect(() => {
-    if (!mapInstanceRef.current) return;
+    if (!mapInstanceRef.current || !(mapInstanceRef.current as any)._mapPane) return;
 
     if (tileLayerRef.current) {
-      tileLayerRef.current.remove();
+      try {
+        tileLayerRef.current.remove();
+      } catch {
+        // ignore
+      }
+      tileLayerRef.current = null;
     }
 
     let url = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
@@ -251,12 +315,16 @@ export const ImpactMap: React.FC<ImpactMapProps> = ({
       attribution = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, &copy; <a href="https://carto.com/attributions">CARTO</a>';
     }
 
-    const newLayer = L.tileLayer(url, {
-      attribution,
-      maxZoom: 18
-    }).addTo(mapInstanceRef.current);
+    try {
+      const newLayer = L.tileLayer(url, {
+        attribution,
+        maxZoom: 18
+      }).addTo(mapInstanceRef.current);
 
-    tileLayerRef.current = newLayer;
+      tileLayerRef.current = newLayer;
+    } catch {
+      // ignore
+    }
   }, [tileStyle]);
 
   // Color helper by Category
@@ -384,12 +452,22 @@ export const ImpactMap: React.FC<ImpactMapProps> = ({
         setInternalSelectedId(m.id);
         setActiveTabSide('detail');
         if (onSelectMilestone) onSelectMilestone(m);
-        map.flyTo(m.coordinates, Math.max(map.getZoom(), 11), {
-          duration: 0.8
-        });
+        if (map && (map as any)._mapPane) {
+          try {
+            map.flyTo(m.coordinates, Math.max(map.getZoom(), 11), {
+              duration: 0.8
+            });
+          } catch {
+            // ignore
+          }
+        }
       });
 
-      marker.addTo(markersGroup);
+      try {
+        marker.addTo(markersGroup);
+      } catch {
+        // ignore
+      }
     });
   }, [filteredMilestones, internalSelectedId, onSelectMilestone]);
 
@@ -398,29 +476,41 @@ export const ImpactMap: React.FC<ImpactMapProps> = ({
     setInternalSelectedId(m.id);
     setActiveTabSide('detail');
     if (onSelectMilestone) onSelectMilestone(m);
-    if (mapInstanceRef.current) {
-      mapInstanceRef.current.flyTo(m.coordinates, 12, {
-        duration: 1
-      });
+    if (mapInstanceRef.current && (mapInstanceRef.current as any)._mapPane) {
+      try {
+        mapInstanceRef.current.flyTo(m.coordinates, 12, {
+          duration: 1
+        });
+      } catch {
+        // ignore
+      }
     }
   };
 
   // Jump to region
   const handleJumpToRegion = (preset: RegionView) => {
     setSelectedRegion(preset.island);
-    if (mapInstanceRef.current) {
-      mapInstanceRef.current.flyTo(preset.center, preset.zoom, {
-        duration: 1.2
-      });
+    if (mapInstanceRef.current && (mapInstanceRef.current as any)._mapPane) {
+      try {
+        mapInstanceRef.current.flyTo(preset.center, preset.zoom, {
+          duration: 1.2
+        });
+      } catch {
+        // ignore
+      }
     }
   };
 
   // Fit all markers
   const handleFitBounds = () => {
-    if (!mapInstanceRef.current || filteredMilestones.length === 0) return;
-    const latLngs = filteredMilestones.map(m => m.coordinates);
-    const bounds = L.latLngBounds(latLngs);
-    mapInstanceRef.current.fitBounds(bounds, { padding: [50, 50], maxZoom: 13 });
+    if (!mapInstanceRef.current || !(mapInstanceRef.current as any)._mapPane || filteredMilestones.length === 0) return;
+    try {
+      const latLngs = filteredMilestones.map(m => m.coordinates);
+      const bounds = L.latLngBounds(latLngs);
+      mapInstanceRef.current.fitBounds(bounds, { padding: [50, 50], maxZoom: 13 });
+    } catch {
+      // ignore
+    }
   };
 
   // Reset map
@@ -429,8 +519,12 @@ export const ImpactMap: React.FC<ImpactMapProps> = ({
     setSelectedStage('all');
     setSelectedRegion('all');
     setSearchQuery('');
-    if (mapInstanceRef.current) {
-      mapInstanceRef.current.flyTo([-2.5, 118.0], 5, { duration: 1 });
+    if (mapInstanceRef.current && (mapInstanceRef.current as any)._mapPane) {
+      try {
+        mapInstanceRef.current.flyTo([-2.5, 118.0], 5, { duration: 1 });
+      } catch {
+        // ignore
+      }
     }
   };
 
@@ -592,12 +686,7 @@ export const ImpactMap: React.FC<ImpactMapProps> = ({
 
             {/* Fullscreen Toggle */}
             <button
-              onClick={() => {
-                setIsFullscreen(!isFullscreen);
-                setTimeout(() => {
-                  mapInstanceRef.current?.invalidateSize();
-                }, 200);
-              }}
+              onClick={() => setIsFullscreen(prev => !prev)}
               className="p-2 bg-white dark:bg-stone-900 hover:bg-stone-100 dark:hover:bg-stone-800 text-stone-700 dark:text-stone-300 rounded-xl border border-stone-200 dark:border-stone-700 transition-colors shadow-2xs cursor-pointer"
               title={isFullscreen ? 'Kecilkan Peta' : 'Perbesar Peta Layar Penuh'}
             >
@@ -997,8 +1086,12 @@ export const ImpactMap: React.FC<ImpactMapProps> = ({
 
                   <button
                     onClick={() => {
-                      if (mapInstanceRef.current && currentSelectedMilestone.coordinates) {
-                        mapInstanceRef.current.flyTo(currentSelectedMilestone.coordinates, 14, { duration: 1 });
+                      if (mapInstanceRef.current && (mapInstanceRef.current as any)._mapPane && currentSelectedMilestone?.coordinates) {
+                        try {
+                          mapInstanceRef.current.flyTo(currentSelectedMilestone.coordinates, 14, { duration: 1 });
+                        } catch {
+                          // ignore
+                        }
                       }
                     }}
                     className="w-full bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 text-stone-800 dark:text-stone-200 font-semibold text-xs py-2 rounded-xl border border-stone-300 dark:border-stone-700 flex items-center justify-center gap-1.5 transition-all cursor-pointer"

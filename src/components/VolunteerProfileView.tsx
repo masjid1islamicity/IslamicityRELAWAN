@@ -36,7 +36,8 @@ import {
   Phone,
   Mail,
   X,
-  Trophy
+  Trophy,
+  ClipboardCheck
 } from 'lucide-react';
 import { 
   VolunteerProfile, 
@@ -63,6 +64,8 @@ interface VolunteerProfileViewProps {
   onNavigateToCampaigns?: () => void;
   onNavigateToCurriculum?: () => void;
   onNavigateToLeaderboard?: () => void;
+  onNavigateToFieldTasks?: () => void;
+  onNavigateToAttendance?: () => void;
 }
 
 export const VolunteerProfileView: React.FC<VolunteerProfileViewProps> = ({
@@ -76,7 +79,9 @@ export const VolunteerProfileView: React.FC<VolunteerProfileViewProps> = ({
   onNavigateToTracking,
   onNavigateToCampaigns,
   onNavigateToCurriculum,
-  onNavigateToLeaderboard
+  onNavigateToLeaderboard,
+  onNavigateToFieldTasks,
+  onNavigateToAttendance
 }) => {
   // Selected volunteer profile state
   const [selectedProfileId, setSelectedProfileId] = useState<string>(
@@ -325,6 +330,28 @@ export const VolunteerProfileView: React.FC<VolunteerProfileViewProps> = ({
               ))}
             </select>
           </div>
+
+          {onNavigateToFieldTasks && (
+            <button
+              onClick={onNavigateToFieldTasks}
+              className="bg-teal-700 hover:bg-teal-600 text-white font-bold text-xs px-3.5 py-2 rounded-lg shadow-xs flex items-center gap-1.5 transition-all cursor-pointer"
+              title="Buka Manajemen Tugas & Checklist Posko Relawan"
+            >
+              <ClipboardCheck className="w-3.5 h-3.5" />
+              <span>Tugas Posko</span>
+            </button>
+          )}
+
+          {onNavigateToAttendance && (
+            <button
+              onClick={onNavigateToAttendance}
+              className="bg-stone-800 hover:bg-stone-700 text-emerald-300 font-bold text-xs px-3.5 py-2 rounded-lg shadow-xs flex items-center gap-1.5 transition-all cursor-pointer border border-emerald-700/50"
+              title="Buka Absensi Posko Berbasis Geolokasi & QR-Code"
+            >
+              <QrCode className="w-3.5 h-3.5 text-emerald-400" />
+              <span>Absensi Posko</span>
+            </button>
+          )}
 
           {onNavigateToLeaderboard && (
             <button

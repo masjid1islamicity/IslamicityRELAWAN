@@ -13,7 +13,12 @@ import {
   MapPin,
   Sunrise,
   GraduationCap,
-  Trophy
+  Trophy,
+  ClipboardCheck,
+  CalendarDays,
+  QrCode,
+  Globe2,
+  Truck
 } from 'lucide-react';
 import { NotificationItem } from '../types';
 import { ThemeToggle } from './ThemeToggle';
@@ -117,10 +122,10 @@ export const Navbar: React.FC<NavbarProps> = ({
           </div>
 
           {/* Navigation Links */}
-          <nav className="hidden lg:flex items-center gap-1">
+          <nav className="hidden lg:flex items-center gap-1 overflow-x-auto no-scrollbar min-w-0 flex-1 px-2">
             <button
               onClick={() => setActiveTab('campaigns')}
-              className={`px-3.5 py-2 rounded-lg text-sm font-medium transition-all ${
+              className={`px-3 py-2 rounded-lg text-xs font-medium transition-all whitespace-nowrap shrink-0 cursor-pointer ${
                 activeTab === 'campaigns'
                   ? 'bg-emerald-800/60 text-emerald-200 border border-emerald-600/40 shadow-sm'
                   : 'text-stone-300 hover:text-white hover:bg-stone-800/60'
@@ -130,20 +135,56 @@ export const Navbar: React.FC<NavbarProps> = ({
             </button>
 
             <button
+              onClick={() => setActiveTab('tugas-posko')}
+              className={`px-3 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all whitespace-nowrap shrink-0 cursor-pointer ${
+                activeTab === 'tugas-posko'
+                  ? 'bg-emerald-800/70 text-emerald-200 border border-emerald-500/50 shadow-sm'
+                  : 'text-emerald-300 hover:text-white hover:bg-stone-800/60'
+              }`}
+            >
+              <ClipboardCheck className="w-3.5 h-3.5 text-emerald-400" />
+              <span>Tugas Posko</span>
+            </button>
+
+            <button
+              onClick={() => setActiveTab('absensi-posko')}
+              className={`px-3 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all whitespace-nowrap shrink-0 cursor-pointer ${
+                activeTab === 'absensi-posko'
+                  ? 'bg-emerald-800/70 text-emerald-200 border border-emerald-500/50 shadow-sm'
+                  : 'text-emerald-300 hover:text-white hover:bg-stone-800/60'
+              }`}
+            >
+              <QrCode className="w-3.5 h-3.5 text-emerald-400" />
+              <span>Absensi Posko</span>
+            </button>
+
+            <button
+              onClick={() => setActiveTab('kalender-islam')}
+              className={`px-3 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all whitespace-nowrap shrink-0 cursor-pointer ${
+                activeTab === 'kalender-islam'
+                  ? 'bg-emerald-800/70 text-emerald-200 border border-emerald-500/50 shadow-sm'
+                  : 'text-emerald-300 hover:text-white hover:bg-stone-800/60'
+              }`}
+            >
+              <CalendarDays className="w-3.5 h-3.5 text-emerald-400" />
+              <span>Kalender Sosial</span>
+            </button>
+
+            <button
               onClick={() => setActiveTab('tracking')}
-              className={`px-3.5 py-2 rounded-lg text-sm font-medium flex items-center gap-1.5 transition-all ${
+              className={`px-3 py-2 rounded-lg text-xs font-medium flex items-center gap-1.5 transition-all whitespace-nowrap shrink-0 cursor-pointer ${
                 activeTab === 'tracking'
                   ? 'bg-emerald-800/60 text-emerald-200 border border-emerald-600/40 shadow-sm'
                   : 'text-stone-300 hover:text-white hover:bg-stone-800/60'
               }`}
             >
-              <Radio className="w-3.5 h-3.5 text-emerald-400 animate-pulse" />
+              <Radio className="w-3.5 h-3.5 text-emerald-400" />
               Pelacakan Real-time
             </button>
 
             <button
               onClick={() => setActiveTab('zakat')}
-              className={`px-3.5 py-2 rounded-lg text-sm font-medium transition-all ${
+              className={`px-3 py-2 rounded-lg text-xs font-medium transition-all whitespace-nowrap shrink-0 cursor-pointer ${
                 activeTab === 'zakat'
                   ? 'bg-emerald-800/60 text-emerald-200 border border-emerald-600/40 shadow-sm'
                   : 'text-stone-300 hover:text-white hover:bg-stone-800/60'
@@ -153,62 +194,80 @@ export const Navbar: React.FC<NavbarProps> = ({
             </button>
 
             <button
+              onClick={() => setActiveTab('jemput-zakat')}
+              className={`px-3 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all whitespace-nowrap shrink-0 cursor-pointer ${
+                activeTab === 'jemput-zakat'
+                  ? 'bg-emerald-800/70 text-emerald-200 border border-emerald-500/50 shadow-sm'
+                  : 'text-emerald-300 hover:text-white hover:bg-stone-800/60'
+              }`}
+            >
+              <Truck className="w-3.5 h-3.5 text-emerald-400" />
+              <span>Jemput Zakat</span>
+            </button>
+
+            <button
               onClick={() => setActiveTab('sedekah-subuh')}
-              className={`px-3.5 py-2 rounded-lg text-sm font-bold flex items-center gap-1.5 transition-all ${
+              className={`px-3 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all whitespace-nowrap shrink-0 cursor-pointer ${
                 activeTab === 'sedekah-subuh'
                   ? 'bg-gradient-to-r from-amber-500/30 to-emerald-600/40 text-amber-200 border border-amber-400/50 shadow-sm'
                   : 'text-amber-300 hover:text-white hover:bg-amber-500/10'
               }`}
             >
-              <Sunrise className="w-3.5 h-3.5 text-amber-400 animate-pulse" />
+              <Sunrise className="w-3.5 h-3.5 text-amber-400" />
               <span>Sedekah Subuh</span>
-              <span className="text-[10px] bg-amber-400 text-stone-950 font-black px-1.5 py-0.2 rounded-full">
-                Fajar
-              </span>
             </button>
 
             <button
               onClick={() => setActiveTab('analytics')}
-              className={`px-3.5 py-2 rounded-lg text-sm font-medium flex items-center gap-1.5 transition-all ${
+              className={`px-3 py-2 rounded-lg text-xs font-medium flex items-center gap-1.5 transition-all whitespace-nowrap shrink-0 cursor-pointer ${
                 activeTab === 'analytics'
                   ? 'bg-emerald-800/60 text-emerald-200 border border-emerald-600/40 shadow-sm'
                   : 'text-stone-300 hover:text-white hover:bg-stone-800/60'
               }`}
             >
               <BarChart3 className="w-3.5 h-3.5 text-emerald-400" />
-              Dasbor Analitik
+              Analitik
+            </button>
+
+            <button
+              onClick={() => setActiveTab('sdgs-berdaya')}
+              className={`px-3 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all whitespace-nowrap shrink-0 cursor-pointer ${
+                activeTab === 'sdgs-berdaya'
+                  ? 'bg-emerald-800/70 text-emerald-200 border border-emerald-500/50 shadow-sm'
+                  : 'text-emerald-300 hover:text-white hover:bg-stone-800/60'
+              }`}
+            >
+              <Globe2 className="w-3.5 h-3.5 text-emerald-400" />
+              <span>SDGs Berdaya</span>
             </button>
 
             <button
               onClick={() => setActiveTab('reports')}
-              className={`px-3.5 py-2 rounded-lg text-sm font-medium flex items-center gap-1.5 transition-all ${
+              className={`px-3 py-2 rounded-lg text-xs font-medium flex items-center gap-1.5 transition-all whitespace-nowrap shrink-0 cursor-pointer ${
                 activeTab === 'reports'
                   ? 'bg-emerald-800/60 text-emerald-200 border border-emerald-600/40 shadow-sm'
                   : 'text-stone-300 hover:text-white hover:bg-stone-800/60'
               }`}
             >
               <FileText className="w-3.5 h-3.5 text-emerald-400" />
-              Laporan Akuntabilitas
+              Laporan Audit
             </button>
 
             <button
               onClick={() => setActiveTab('leaderboard')}
-              className={`px-3.5 py-2 rounded-lg text-sm font-bold flex items-center gap-1.5 transition-all ${
+              className={`px-3 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all whitespace-nowrap shrink-0 cursor-pointer ${
                 activeTab === 'leaderboard'
                   ? 'bg-gradient-to-r from-amber-500/30 to-amber-600/40 text-amber-300 border border-amber-400/50 shadow-sm'
                   : 'text-stone-300 hover:text-amber-300 hover:bg-stone-800/60'
               }`}
             >
               <Trophy className="w-3.5 h-3.5 text-amber-400" />
-              <span>Leaderboard Relawan</span>
-              <span className="text-[10px] font-black bg-amber-400 text-stone-950 px-1.5 py-0.2 rounded-full">
-                Top 10
-              </span>
+              <span>Leaderboard</span>
             </button>
 
             <button
               onClick={() => setActiveTab('volunteer-profile')}
-              className={`px-3.5 py-2 rounded-lg text-sm font-medium flex items-center gap-1.5 transition-all ${
+              className={`px-3 py-2 rounded-lg text-xs font-medium flex items-center gap-1.5 transition-all whitespace-nowrap shrink-0 cursor-pointer ${
                 activeTab === 'volunteer-profile'
                   ? 'bg-emerald-800/60 text-emerald-200 border border-emerald-600/40 shadow-sm'
                   : 'text-stone-300 hover:text-white hover:bg-stone-800/60'
@@ -220,29 +279,26 @@ export const Navbar: React.FC<NavbarProps> = ({
 
             <button
               onClick={() => setActiveTab('kurikulum')}
-              className={`px-3.5 py-2 rounded-lg text-sm font-bold flex items-center gap-1.5 transition-all ${
+              className={`px-3 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all whitespace-nowrap shrink-0 cursor-pointer ${
                 activeTab === 'kurikulum'
                   ? 'bg-gradient-to-r from-amber-400 to-amber-500 text-stone-950 shadow-md ring-1 ring-amber-300'
                   : 'text-amber-200 hover:text-amber-100 hover:bg-amber-400/10'
               }`}
             >
-              <GraduationCap className="w-4 h-4 text-amber-300" />
-              <span>Kurikulum Relawan</span>
-              <span className="text-[10px] font-black bg-amber-400/20 text-amber-300 px-1.5 py-0.2 rounded-md ml-0.5 border border-amber-400/30">
-                +XP
-              </span>
+              <GraduationCap className="w-3.5 h-3.5 text-amber-300" />
+              <span>Kurikulum (+XP)</span>
             </button>
 
             <button
               onClick={() => setActiveTab('tutorial')}
-              className={`px-3.5 py-2 rounded-lg text-sm font-bold flex items-center gap-1.5 transition-all ${
+              className={`px-3 py-2 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all whitespace-nowrap shrink-0 cursor-pointer ${
                 activeTab === 'tutorial'
-                  ? 'bg-amber-400 text-stone-950 shadow-sm scale-102'
+                  ? 'bg-amber-400 text-stone-950 shadow-sm'
                   : 'text-amber-300 hover:text-amber-200 hover:bg-amber-400/10'
               }`}
             >
               <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-              <span>Belajar Cilik (Hands-on) 🌟</span>
+              <span>Belajar Cilik</span>
             </button>
           </nav>
 
@@ -320,6 +376,15 @@ export const Navbar: React.FC<NavbarProps> = ({
             Zakat & Donasi
           </button>
           <button
+            onClick={() => setActiveTab('jemput-zakat')}
+            className={`px-3 py-1.5 rounded-md whitespace-nowrap flex items-center gap-1 font-semibold ${
+              activeTab === 'jemput-zakat' ? 'bg-emerald-700 text-white' : 'text-emerald-300 bg-emerald-950/50'
+            }`}
+          >
+            <Truck className="w-3 h-3 text-emerald-400" />
+            Jemput Zakat
+          </button>
+          <button
             onClick={() => setActiveTab('sedekah-subuh')}
             className={`px-3 py-1.5 rounded-md whitespace-nowrap flex items-center gap-1 font-bold ${
               activeTab === 'sedekah-subuh' ? 'bg-amber-400 text-stone-950' : 'text-amber-300 bg-amber-400/10'
@@ -372,6 +437,42 @@ export const Navbar: React.FC<NavbarProps> = ({
           >
             <GraduationCap className="w-3 h-3 text-amber-400" />
             Kurikulum (+XP) 🎓
+          </button>
+          <button
+            onClick={() => setActiveTab('tugas-posko')}
+            className={`px-3 py-1.5 rounded-md whitespace-nowrap flex items-center gap-1 font-semibold ${
+              activeTab === 'tugas-posko' ? 'bg-emerald-700 text-white' : 'text-emerald-300 bg-emerald-950/50'
+            }`}
+          >
+            <ClipboardCheck className="w-3 h-3 text-emerald-400" />
+            Tugas Posko
+          </button>
+          <button
+            onClick={() => setActiveTab('absensi-posko')}
+            className={`px-3 py-1.5 rounded-md whitespace-nowrap flex items-center gap-1 font-semibold ${
+              activeTab === 'absensi-posko' ? 'bg-emerald-700 text-white' : 'text-emerald-300 bg-emerald-950/50'
+            }`}
+          >
+            <QrCode className="w-3 h-3 text-emerald-400" />
+            Absensi Posko
+          </button>
+          <button
+            onClick={() => setActiveTab('kalender-islam')}
+            className={`px-3 py-1.5 rounded-md whitespace-nowrap flex items-center gap-1 font-semibold ${
+              activeTab === 'kalender-islam' ? 'bg-emerald-700 text-white' : 'text-emerald-300 bg-emerald-950/50'
+            }`}
+          >
+            <CalendarDays className="w-3 h-3 text-emerald-400" />
+            Kalender Sosial
+          </button>
+          <button
+            onClick={() => setActiveTab('sdgs-berdaya')}
+            className={`px-3 py-1.5 rounded-md whitespace-nowrap flex items-center gap-1 font-semibold ${
+              activeTab === 'sdgs-berdaya' ? 'bg-emerald-700 text-white' : 'text-emerald-300 bg-emerald-950/50'
+            }`}
+          >
+            <Globe2 className="w-3 h-3 text-emerald-400" />
+            SDGs Berdaya
           </button>
           <button
             onClick={() => setActiveTab('tutorial')}

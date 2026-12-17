@@ -11,18 +11,21 @@ import {
   CheckCircle2, 
   FileCheck,
   ArrowRight,
-  HelpCircle
+  HelpCircle,
+  Truck
 } from 'lucide-react';
 import { formatRupiah, NISAB_ZAKAT_MAAL, GOLD_PRICE_PER_GRAM, ZAKAT_FITRAH_PER_SOUL } from '../utils/formatters';
 
 interface DigitalZakatHubProps {
   onOpenCalculator: () => void;
   onOpenDirectPayment: (type: 'zakat_maal' | 'zakat_fitrah' | 'infaq_sedekah') => void;
+  onOpenZakatPickup?: () => void;
 }
 
 export const DigitalZakatHub: React.FC<DigitalZakatHubProps> = ({
   onOpenCalculator,
   onOpenDirectPayment,
+  onOpenZakatPickup,
 }) => {
   const asnafList = [
     { title: 'Fakir & Miskin', desc: 'Memenuhi kebutuhan pokok makan & pengobatan dhuafa', percent: '45%' },
@@ -65,6 +68,15 @@ export const DigitalZakatHub: React.FC<DigitalZakatHubProps> = ({
               <span>Bayar Zakat Sekarang</span>
               <ArrowRight className="w-4 h-4" />
             </button>
+            {onOpenZakatPickup && (
+              <button
+                onClick={onOpenZakatPickup}
+                className="flex items-center gap-2 bg-stone-800/90 hover:bg-stone-700 text-emerald-200 font-bold text-xs px-5 py-2.5 rounded-xl border border-emerald-500/40 transition-all cursor-pointer"
+              >
+                <Truck className="w-4 h-4 text-emerald-400" />
+                <span>Jadwalkan Kurir Jemput (Door-to-Door)</span>
+              </button>
+            )}
           </div>
         </div>
       </div>
